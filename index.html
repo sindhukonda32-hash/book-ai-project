@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book AI App</title>
+</head>
+<body>
+
+    <h1>📚 Book AI App</h1>
+
+    <!-- ADD BOOK -->
+    <h2>Add Book</h2>
+    <input id="title" placeholder="Title"><br><br>
+    <input id="author" placeholder="Author"><br><br>
+    <textarea id="description" placeholder="Description"></textarea><br><br>
+    <button onclick="addBook()">Add Book</button>
+
+    <hr>
+
+    <!-- VIEW BOOKS -->
+    <h2>All Books</h2>
+    <button onclick="loadBooks()">Load Books</button>
+    <ul id="bookList"></ul>
+
+    <hr>
+
+    <!-- AI SUMMARY -->
+    <h2>AI Summary</h2>
+    <textarea id="summaryText" placeholder="Enter book description"></textarea><br><br>
+    <button onclick="summarizeBook()">Summarize</button>
+    <p id="summaryResult"></p>
+
+    <hr>
+
+    <!-- GENRE -->
+    <h2>Predict Genre</h2>
+    <textarea id="genreText" placeholder="Enter description"></textarea><br><br>
+    <button onclick="predictGenre()">Predict</button>
+    <p id="genreResult"></p>
+
+    <hr>
+
+    <!-- Q&A -->
+    <h2>Ask Question</h2>
+    <input id="questionInput" placeholder="Ask something"><br><br>
+    <button onclick="askQuestion()">Ask</button>
+    <p id="answerResult"></p>
+
+    <script>
+
+        // ADD BOOK
+        async function addBook() {
+            const title = document.getElementById("title").value;
+            const author = document.getElementById("author").value;
+            const description = document.getElementById("description").value;
+
+            await fetch("http://127.0.0.1:8000/books/add/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    title: title,
+                    author: author,
+                    description: description,
+                    rating: 4.5,
+                    url: "http://example.com"
+                })
+            });
+
+            alert("Book added!");
+        }
+
+        // LOAD BOOKS
+        async function loadBooks() {
+            const res = await fetch("http://127.0.0.1:8000/books/");
+            const data = await res.json();
+
+            const list = document.getElementById("bookList");
+            list.innerHTML = "";
+
+            data.forEach(book => {
+                const li = document.createElement("li");
+                li.innerText = book.title + " - " + book.author;
+                list.appendChild(li);
+            });
+        }
+
+        // SUMMARY
+        async function summarizeBook() {
+            const text = document.getElementById("summaryText").value;
+
+            const res = await fetch("http://127.0.0.1:8000/summarize/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ description: text })
+            });
+
+            const data = await res.json();
+            document.getElementById("summaryResult").innerText = data.summary;
+        }
+
+        // GENRE
+        async function predictGenre() {
+            const text = document.getElementById("genreText").value;
+
+            const res = await fetch("http://127.0.0.1:8000/genre/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ description: text })
+            });
+
+            const data = await res.json();
+            document.getElementById("genreResult").innerText = data.genre;
+        }
+
+        // Q&A
+        async function askQuestion() {
+            const question = document.getElementById("questionInput").value;
+
+            const res = await fetch("http://127.0.0.1:8000/ask/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: question })
+            });
+
+            const data = await res.json();
+            document.getElementById("answerResult").innerText = data.answer;
+        }
+
+    </script>
+
+</body>
+</html>
